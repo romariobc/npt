@@ -60,12 +60,30 @@ retenção institucional ou disponibilidade entre dispositivos.
 ## Validar regras simuladas
 
 ```powershell
-node --test apps/web/design/model.test.mjs
+node --test apps/web/design/model.test.mjs apps/web/design/report.test.mjs
 ```
 
 Os testes cobrem transições, lotes duplicados, chegada reprovada contabilizada,
 restrições dos papéis simulados, dedução condicionada à confirmação, competência
 da chegada e preservação da contagem após ocorrências e dispensação.
+
+## Exportação mensal
+
+O CSV UTF-8 com BOM usa ponto e vírgula e oito colunas fixas. As linhas
+`Resumo` apresentam total de bolsas recebidas, deduções confirmadas, quantidade
+final após deduções confirmadas e bolsas com dedução pendente. Somente as
+linhas `Bolsa` representam entradas individuais, com quantidade 1; não some
+linhas de resumo com as linhas de bolsas.
+
+Cada bolsa informa lote, chegada, situação e dedução (`Confirmada`, `Pendente`
+ou `Sem dedução`). Pendências não reduzem a quantidade final. A competência
+continua sendo a da chegada, mesmo com confirmação posterior. A exportação
+não inclui paciente, prontuário, leito, identificador da prescrição, dados
+clínicos, autoria ou textos livres de ocorrências. O lote permanece como
+referência de conferência; isso não constitui garantia de anonimização.
+
+Os dois testes de exportação verificam resumo, competência, estados da dedução,
+exclusão de dados dos pacientes e escape de campos CSV e fórmulas de planilha.
 
 ## Verificação em 15/12/2026
 

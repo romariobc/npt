@@ -1,4 +1,5 @@
 import { createExample, transition, monthly, deduction, pendingSupplier, ROLE_NAMES, periodOf } from './model.mjs';
+import { monthlyCsv } from './report.mjs';
 
 const KEY = 'npt_design_preview_v1';
 const $ = selector => document.querySelector(selector);
@@ -100,9 +101,7 @@ function renderReport() {
   $('#view-report').innerHTML = `<div class="section-card"><div class="section-heading"><div><h2>Competência por chegada</h2><p class="secondary-copy">Inclui todas as bolsas que chegaram, mesmo reprovadas na vistoria.</p></div><label class="field">Mês de referência<input type="month" class="input" id="report-period" value="${esc(period)}" required></label></div><div class="report-totals"><div><strong>${report.arrivals}</strong><span>Chegadas registradas</span></div><div><strong>${report.deductions}</strong><span>Deduções confirmadas</span></div><div><strong>${report.accounted}</strong><span>Após deduções confirmadas</span></div><div><strong>${report.pending}</strong><span>Tratativas com a empresa</span></div></div><div class="table-wrap"><table><caption class="sr-only">Bolsas do mês e situação da dedução</caption><thead><tr><th>Prescrição / paciente fictício</th><th>Lote</th><th>Chegada</th><th>Situação</th><th>Dedução</th></tr></thead><tbody>${report.rows.map(r=>`<tr><td><strong>${esc(r.id)}</strong><small>${esc(r.patient)}</small></td><td>${esc(r.lot)}</td><td>${date(r.receivedAt,false)}</td><td>${esc(stageNames[r.stage])}</td><td>${deduction(r)?'<span class="status-tag">CONFIRMADA</span>':pendingSupplier(r)?'<span class="status-tag amber">PENDENTE</span>':'—'}</td></tr>`).join('') || '<tr><td colspan="5">Nenhuma chegada neste mês.</td></tr>'}</tbody></table></div><div class="form-actions"><button class="button" id="export-report">${icon('report')}Exportar quantidades e lotes</button><span class="secondary-copy">Prévia para conferência · sem valores monetários</span></div></div><div class="info-band">A dedução pertence ao mês de chegada, mesmo quando a confirmação vem depois. Explore novembro de 2026 para ver um exemplo com confirmação em dezembro. Pendências ainda podem alterar a apuração.</div>`;
   $('#report-period').addEventListener('change',event=>{if(/^\d{4}-\d{2}$/.test(event.target.value)){period=event.target.value;renderReport();}});
   $('#export-report').addEventListener('click',()=>{
-    const quote=v=>{const text=String(v);return `"${(/^[=+@\-\t\r\n]/.test(text)?"'"+text:text).replace(/"/g,'""')}"`;};
-    const rows=[['Competência','Prescrição','Lote','Chegada','Situação','Dedução confirmada'],...report.rows.map(r=>[period,r.id,r.lot,r.receivedAt,stageNames[r.stage],deduction(r)?'Sim':'Não'])];
-    const csv='\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n');
+    const csv=monthlyCsv(state.records,period,stageNames);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download=`npt-previa-${period}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Relatório fictício exportado. O histórico foi preservado.');
   });
 }
