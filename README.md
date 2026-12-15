@@ -1,5 +1,9 @@
 # 📦 Sistema NPT HUWC
 
+**Prévia do novo Kanban:** [explorar design](https://npt-demo.vercel.app/design/).
+Três etapas, ações nos cards e áreas de apoio no topo. A prévia usa dados
+fictícios e perfis simulados. Veja [execução, testes e limites](apps/web/design/README.md).
+
 > **Demonstração individual de portfólio:** a preparação para Vercel reutiliza a
 > interface local com acesso simulado `demo / demo`, dados exclusivamente fictícios
 > e persistência apenas neste navegador. Consulte [execução e limitações](apps/web/README.md).

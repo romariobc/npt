@@ -6,6 +6,9 @@ Requisitos para o próximo redesenho: [regras do fluxo e do Kanban](../../docs/R
 O documento consolida as decisões de domínio; as regras novas ainda precisam
 ser implementadas e verificadas.
 
+A primeira [proposta navegável de design](design/README.md) é gerada em `/design/`.
+Ela usa dados fictícios e perfis simulados; a aplicação anterior continua em `/`.
+
 Esta entrega disponibiliza a interface standalone existente para avaliação visual.
 O HTML original em `src/` é preservado; o build gera uma variante demonstrativa.
 

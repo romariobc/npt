@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -56,4 +56,8 @@ for (const forbidden of ['usuarios.json', 'sharepoint-api.js', 'auth-simulator.j
 }
 await mkdir(path.join(root, 'dist'), { recursive: true });
 await writeFile(path.join(root, 'dist/index.html'), html);
+await cp(path.join(root, 'apps/web/design'), path.join(root, 'dist/design'), {
+  recursive: true,
+  filter: source => !source.endsWith('.test.mjs') && !source.endsWith('.md')
+});
 console.log('Demo gerado em dist/index.html. Somente este diretório deve ser publicado.');

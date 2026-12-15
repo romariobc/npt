@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Prévia de design do NPT: acompanhamento operacional de bolsas de nutrição parenteral, com dados inteiramente fictícios.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>NPT — Fluxo de bolsas · Prévia</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Ir para o conteúdo</a>
+  <div class="app-shell">
+    <div class="main-shell">
+      <header class="topbar"><div class="top-identity"><a class="brand" href="#board" aria-label="NPT, início"><span class="brand-symbol" aria-hidden="true">n<span>·</span></span><span>NPT<span class="brand-sub">GESTÃO DE BOLSAS</span></span></a><div class="breadcrumb">Farmácia <span>/</span> <strong id="breadcrumb-current">Operação</strong></div></div><div class="top-actions"><span class="preview-label"><span class="tiny-dot"></span>Prévia de design</span><label class="role-switch"><span class="sr-only">Perfil simulado</span><span class="avatar" aria-hidden="true">D</span><select id="demo-role" aria-label="Perfil simulado"><option value="pharmacist">Farmacêutico</option><option value="technician">Técnico</option><option value="assistant">Auxiliar</option></select></label></div></header>
+      <main id="content">
+        <div class="page-heading"><div><p class="eyebrow" id="page-eyebrow">VISÃO OPERACIONAL</p><h1 id="page-title">Fluxo de bolsas</h1><p class="page-description" id="page-description">Uma visão de cada etapa. Uma próxima ação para cada bolsa.</p></div><button class="button primary" id="new-prescription"><span data-icon="plus" class="icon"></span>Nova prescrição</button></div>
+        <nav class="board-navigation" aria-label="Quadro e áreas de apoio"><button class="nav-item active" data-view="board" aria-current="page"><span class="icon" data-icon="board"></span>Kanban<span class="nav-count" id="active-count">6</span></button><div class="support-navigation"><button class="nav-item" data-view="occurrences"><span class="icon" data-icon="flag"></span>Perdas e devoluções<span class="nav-count" id="supplier-count">1</span></button><button class="nav-item" data-view="history"><span class="icon" data-icon="clock"></span>Histórico</button><button class="nav-item" data-view="report"><span class="icon" data-icon="report"></span>Conferência mensal</button></div></nav>
+        <section id="summary" class="summary-strip" aria-label="Resumo dos exemplos"></section>
+        <section class="view" id="view-board" aria-label="Quadro Kanban">
+          <div class="board-toolbar"><div class="view-label"><span class="icon" data-icon="board"></span>Quadro de acompanhamento</div><div class="filters"><label class="search-box"><span class="icon" data-icon="search"></span><span class="sr-only">Buscar por paciente, ID ou lote</span><input id="search" type="search" placeholder="Buscar paciente, ID ou lote"></label><label><span class="sr-only">Filtrar unidade</span><select class="select-control" id="unit-filter"><option value="">Todas as unidades</option><option>Clínica médica</option><option>Cirurgia</option><option>UTI</option></select></label></div></div>
+          <div class="board" id="board"></div>
+          <div class="board-footer"><span><span class="icon" data-icon="check"></span>Dispensadas e encerradas permanecem no histórico.</span><button class="text-button" data-go="history">Consultar histórico <span aria-hidden="true">↗</span></button></div>
+        </section>
+        <section class="view" id="view-occurrences" hidden aria-label="Acompanhamento de ocorrências"></section>
+        <section class="view" id="view-history" hidden aria-label="Histórico de movimentações"></section>
+        <section class="view" id="view-report" hidden aria-label="Conferência mensal de quantidades e lotes"></section>
+        <footer class="page-footer"><span>NPT / Protótipo de portfólio · dados fictícios</span><button class="text-button" id="reset-demo">Restaurar exemplos</button><span>Identidades e movimentações simuladas · 15 dez 2026</span></footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Fechar conferência"><span class="icon" data-icon="close"></span></button></form><div id="detail-content"></div></dialog>
+  <dialog id="reset-dialog" class="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Restaurar os exemplos?</h2><p>As alterações feitas nesta prévia serão substituídas pelos dados fictícios iniciais. Os dados da demonstração anterior não serão alterados.</p><div class="form-actions"><button class="button" id="cancel-reset">Cancelar</button><button class="button primary" id="confirm-reset">Restaurar exemplos</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
