@@ -6,7 +6,7 @@
   <meta name="description" content="Prévia de design do NPT: acompanhamento operacional de bolsas de nutrição parenteral, com dados inteiramente fictícios.">
   <meta name="robots" content="noindex,nofollow">
   <title>NPT — Fluxo de bolsas · Prévia</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=kanban-horizontal-1">
 </head>
 <body>
   <a class="skip" href="#content">Ir para o conteúdo</a>
@@ -19,7 +19,8 @@
         <section id="summary" class="summary-strip" aria-label="Resumo dos exemplos"></section>
         <section class="view" id="view-board" aria-label="Quadro Kanban">
           <div class="board-toolbar"><div class="view-label"><span class="icon" data-icon="board"></span>Quadro de acompanhamento</div><div class="filters"><label class="search-box"><span class="icon" data-icon="search"></span><span class="sr-only">Buscar por paciente, ID ou lote</span><input id="search" type="search" placeholder="Buscar paciente, ID ou lote"></label><label><span class="sr-only">Filtrar unidade</span><select class="select-control" id="unit-filter"><option value="">Todas as unidades</option><option>Clínica médica</option><option>Cirurgia</option><option>UTI</option></select></label></div></div>
-          <div class="board" id="board"></div>
+          <p class="horizontal-hint">Prescrição → Recebimento de bolsa → Dispensação · deslize para acompanhar as etapas.</p>
+          <div class="board-scroll" role="region" aria-label="Kanban horizontal: Prescrição, Recebimento de bolsa e Dispensação" tabindex="0"><div class="board" id="board"></div></div>
           <div class="board-footer"><span><span class="icon" data-icon="check"></span>Dispensadas e encerradas permanecem no histórico.</span><button class="text-button" data-go="history">Consultar histórico <span aria-hidden="true">↗</span></button></div>
         </section>
         <section class="view" id="view-occurrences" hidden aria-label="Acompanhamento de ocorrências"></section>

@@ -38,7 +38,9 @@ Kanban de três colunas ocupando a área principal, ações de avanço nos cards
 acessos de apoio compactos no topo. Não há barra lateral de comandos. As
 conferências abrem em uma janela central sobre o quadro. Cor é acompanhada de
 texto em estados de pendência. Em telas pequenas, os acessos se reorganizam e
-as colunas se empilham. A conferência usa diálogo nativo, com Escape,
+as três colunas permanecem lado a lado, com rolagem horizontal dentro do quadro.
+Os cards são empilhados somente dentro da respectiva etapa. O quadro pode
+receber foco para rolagem pelo teclado. A conferência usa diálogo nativo, com Escape,
 contenção de foco e rótulos para campos e ações.
 
 ## Limites
@@ -75,3 +77,7 @@ exportação CSV, histórico, persistência, filtros e restauração dos exemplo
 Não houve erros JavaScript não tratados no fluxo testado nem overflow horizontal
 nas larguras de 1024, 760, 390 e 320 pixels. Não é uma auditoria completa de
 acessibilidade nem validação para uso institucional.
+
+A orientação horizontal foi verificada em 1440, 1024, 760, 600, 390 e 320 pixels:
+as três etapas ficam na mesma linha em todas as larguras. Em telas estreitas,
+a rolagem ocorre dentro do quadro, sem alargar a página.
