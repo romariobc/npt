@@ -2,6 +2,10 @@
 
 Demonstração publicada: https://npt-demo.vercel.app
 
+Requisitos para o próximo redesenho: [regras do fluxo e do Kanban](../../docs/REGRAS_NEGOCIO_KANBAN.md).
+O documento consolida as decisões de domínio; as regras novas ainda precisam
+ser implementadas e verificadas.
+
 Esta entrega disponibiliza a interface standalone existente para avaliação visual.
 O HTML original em `src/` é preservado; o build gera uma variante demonstrativa.
 
