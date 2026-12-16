@@ -126,7 +126,7 @@ function render() {
   document.querySelectorAll('[data-view="history"],[data-view="report"]').forEach(el=>{el.hidden=role!=='pharmacist';});
   $('#summary').hidden=role==='nursing';
   document.querySelector('.board-toolbar').hidden=role==='nursing';
-  document.querySelector('.board-footer').hidden=role==='nursing';
+  document.querySelector('.board-footer').hidden=role!=='pharmacist';
   if(role!=='pharmacist'&&['history','report'].includes(view)) view='board';
   if(role==='nursing'&&!['board','occurrences'].includes(view))view='board';
   navigateViewOnly();
