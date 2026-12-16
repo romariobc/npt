@@ -22,7 +22,7 @@ O quadro organiza cada prescrição e sua bolsa em três etapas visíveis:
 
 As ações ficam no próprio card. Ocorrências, histórico e conferência mensal estão disponíveis em áreas de apoio. Se a bolsa chegar com uma prescrição atualizada após mudança do paciente de unidade ou leito, a equipe pode atualizar esses dados no recebimento. O card e o lote permanecem vinculados, e a alteração é acrescentada ao histórico.
 
-O perfil simulado de Enfermagem também pode sinalizar devolução ou perda na área **Perdas e devoluções**, selecionando uma bolsa e descrevendo o motivo, por exemplo, paciente sem acesso ou bolsa suspensa. A ocorrência fica ligada ao lote, mantém a chegada contabilizada e não gera dedução para o fornecedor.
+O perfil simulado de Enfermagem vê o Kanban em modo somente leitura e pode sinalizar devolução ou perda na área **Perdas e devoluções**, selecionando uma bolsa e descrevendo o motivo, por exemplo, paciente sem acesso ou bolsa suspensa. Esse perfil não vê detalhes dos cards, ocorrências existentes, Histórico ou Conferência mensal. Farmacêutico tem acesso a todas as áreas; Técnico e Auxiliar podem operar o fluxo e sinalizar problemas, mas não veem Histórico nem Conferência mensal. A ocorrência de Enfermagem fica ligada ao lote, mantém a chegada contabilizada e não gera dedução para o fornecedor.
 
 ## Ocorrências e conferência mensal
 

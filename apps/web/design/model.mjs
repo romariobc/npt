@@ -49,6 +49,8 @@ export function transition(state, id, action, data, role, at = new Date().toISOS
   if (!r) throw new Error('Registro não encontrado.');
   const actor = `${ROLE_NAMES[role]} fictício`;
   let title;
+  if (role === 'nursing' && action !== 'nursing-occurrence') throw new Error('Enfermagem pode apenas sinalizar devolução ou perda.');
+  if (role !== 'nursing' && action === 'nursing-occurrence') throw new Error('A sinalização rápida é exclusiva do perfil simulado de Enfermagem.');
   if (action === 'send') {
     if (role !== 'pharmacist') throw new Error('O farmacêutico confirma a avaliação e o encaminhamento.');
     if (r.stage !== 'review') throw new Error('Esta prescrição já foi encaminhada.');

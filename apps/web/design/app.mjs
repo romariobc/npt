@@ -53,6 +53,7 @@ function commit(next, text) {
   state = next; $('#detail-dialog').close(); render(); message(text); $('#new-prescription').focus();
 }
 function navigate(next) {
+  if (role !== 'pharmacist' && ['history','report'].includes(next)) next = 'board';
   view = headings[next] ? next : 'board';
   document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${view}`; });
   document.querySelectorAll('[data-view]').forEach(el => { const active = el.dataset.view === view; el.classList.toggle('active',active); if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current'); });
@@ -65,14 +66,15 @@ function card(r) {
   const blocked = r.condition === 'rejected';
   const action = r.stage === 'review' ? 'Conferir prescrição' : r.stage === 'receiving' ? (blocked ? 'Tratar não conformidade' : 'Registrar chegada') : 'Conferir e dispensar';
   const mode = blocked ? 'occurrence' : r.stage === 'review' ? 'send' : r.stage === 'receiving' ? 'receive' : 'dispense';
+  const readOnly = role === 'nursing';
   return `<article class="bag-card ${blocked?'is-blocked':''}" data-record="${esc(r.id)}">
-    <div class="card-top"><span class="card-id">${esc(r.id)}</span><button class="card-open" data-detail="${esc(r.id)}" aria-label="Ver detalhes de ${esc(r.id)}">${icon('open')}</button></div>
+    <div class="card-top"><span class="card-id">${esc(r.id)}</span>${readOnly?'':`<button class="card-open" data-detail="${esc(r.id)}" aria-label="Ver detalhes de ${esc(r.id)}">${icon('open')}</button>`}</div>
     <h3 class="patient-name">${esc(r.patient)}</h3><p class="patient-unit">Leito ${esc(r.bed)} <span aria-hidden="true">·</span> ${esc(r.chart)}</p><span class="unit-pill">${esc(r.unit)}</span>
     <div class="bag-details"><span>${icon('volume')}${esc(r.volume)}</span><span>${icon('drop')}${esc(r.flow)}</span></div>
     ${r.lot?`<div class="card-note lot">${icon('bag')}Lote ${esc(r.lot)}</div>`:`<div class="card-note">${icon('clock')}${r.stage==='review'?'Recebida por e-mail':'Aguardando entrega da empresa'}</div>`}
     ${blocked?`<div class="card-alert">${icon('alert')}<span>${esc(r.occurrences.find(o=>o.origin==='supplier')?.reason||'Vistoria reprovada')}.<br>Chegada contabilizada; dispensação bloqueada.</span></div>`:''}
     ${r.stage==='dispensing'?`<div class="card-note">${icon('snow')}Armazenada · retirada habitual às 21h</div>`:''}
-    <button class="button card-action ${blocked?'neutral':'soft'}" data-action="${mode}" data-id="${esc(r.id)}">${action}${icon('arrow')}</button>
+    ${readOnly?'':`<button class="button card-action ${blocked?'neutral':'soft'}" data-action="${mode}" data-id="${esc(r.id)}">${action}${icon('arrow')}</button>`}
     <div class="card-foot"><span class="person-dot">${r.stage==='review'?'Farmacêutico':r.stage==='dispensing'?'Plantão noturno':'Equipe da farmácia'}</span><span class="status-tag ${blocked?'amber':r.stage==='receiving'?'blue':''}">${blocked?'PENDÊNCIA':r.stage==='review'?'A CONFERIR':r.stage==='dispensing'?'CONFORME':'ENCAMINHADA'}</span></div>
   </article>`;
 }
@@ -86,8 +88,8 @@ function renderBoard() {
   }).join('');
 }
 function renderOccurrences() {
-  const rows = state.records.flatMap(r=>r.occurrences.map(o=>({r,o})));
-  $('#view-occurrences').innerHTML = `<div class="section-card"><div class="section-heading"><div><h2>Problemas sinalizados</h2><p class="secondary-copy">A ocorrência preserva a chegada. A dedução precisa de confirmação do fornecedor.</p></div><span class="status-tag amber">${rows.filter(({o})=>!o.confirmedAt&&o.origin==='supplier').length} TRATATIVA(S) COM A EMPRESA</span></div>${role==='nursing'?'<button class="button primary" id="nursing-report">Sinalizar devolução ou perda</button>':''}${rows.map(({r,o})=>`<article class="occurrence-row"><div><span class="record-chip">${esc(r.id)} · ${esc(r.lot || 'Sem chegada registrada')}</span><h3>${esc(o.reason)}</h3><p>${esc(origins[o.origin])} · ${esc(destinations[o.destination])}</p><p>${o.confirmedAt?`Confirmação registrada em ${date(o.confirmedAt)} · competência ${periodOf(r.receivedAt)}`:o.origin==='supplier'?'Confirmação do fornecedor pendente.':'Ocorrência documental, sem dedução automática.'}</p></div><div class="occurrence-actions">${!o.confirmedAt?`<button class="button" data-action="occurrence" data-id="${esc(r.id)}" data-occurrence="${esc(o.id)}">Detalhar ocorrência</button>`:''}${o.origin==='supplier'&&!o.confirmedAt?`<button class="button primary" data-action="confirm" data-id="${esc(r.id)}" data-occurrence="${esc(o.id)}" ${role!=='pharmacist'?'disabled':''}>Confirmar fornecedor</button>`:`<button class="button" data-detail="${esc(r.id)}">Ver histórico</button>`}</div></article>`).join('') || '<p class="empty-view">Nenhuma ocorrência registrada nos exemplos.</p>'}</div>${role!=='pharmacist'?'<div class="info-band">Neste perfil simulado, você pode sinalizar e detalhar problemas. A confirmação do fornecedor é registrada pelo farmacêutico.</div>':''}`;
+  const rows = role==='nursing'?[]:state.records.flatMap(r=>r.occurrences.map(o=>({r,o})));
+  $('#view-occurrences').innerHTML = `<div class="section-card"><div class="section-heading"><div><h2>${role==='nursing'?'Sinalização de devolução ou perda':'Problemas sinalizados'}</h2><p class="secondary-copy">${role==='nursing'?'Registre uma bolsa devolvida ou inutilizada na unidade.':'A ocorrência preserva a chegada. A dedução precisa de confirmação do fornecedor.'}</p></div>${role==='nursing'?'':`<span class="status-tag amber">${rows.filter(({o})=>!o.confirmedAt&&o.origin==='supplier').length} TRATATIVA(S) COM A EMPRESA</span>`}</div>${role==='nursing'?'<button class="button primary" id="nursing-report">Sinalizar devolução ou perda</button>':''}${rows.map(({r,o})=>`<article class="occurrence-row"><div><span class="record-chip">${esc(r.id)} · ${esc(r.lot || 'Sem chegada registrada')}</span><h3>${esc(o.reason)}</h3><p>${esc(origins[o.origin])} · ${esc(destinations[o.destination])}</p><p>${o.confirmedAt?`Confirmação registrada em ${date(o.confirmedAt)} · competência ${periodOf(r.receivedAt)}`:o.origin==='supplier'?'Confirmação do fornecedor pendente.':'Ocorrência documental, sem dedução automática.'}</p></div><div class="occurrence-actions">${!o.confirmedAt?`<button class="button" data-action="occurrence" data-id="${esc(r.id)}" data-occurrence="${esc(o.id)}">Detalhar ocorrência</button>`:''}${o.origin==='supplier'&&!o.confirmedAt?`<button class="button primary" data-action="confirm" data-id="${esc(r.id)}" data-occurrence="${esc(o.id)}" ${role!=='pharmacist'?'disabled':''}>Confirmar fornecedor</button>`:`<button class="button" data-detail="${esc(r.id)}">Ver histórico</button>`}</div></article>`).join('') || (role==='nursing'?'<p class="empty-view">Selecione uma bolsa recebida no formulário para registrar a ocorrência.</p>':'<p class="empty-view">Nenhuma ocorrência registrada nos exemplos.</p>')}</div>${role==='nursing'?'':'<div class="info-band">Técnicos e auxiliares podem sinalizar e detalhar problemas. Apenas o farmacêutico registra a confirmação do fornecedor.</div>'}`;
   $('#nursing-report')?.addEventListener('click',openNursingReport);
 }
 function openNursingReport(){
@@ -121,8 +123,16 @@ function render() {
   $('#active-count').textContent=active;$('#supplier-count').textContent=pending;
   $('#summary').innerHTML=[[active,'Prescrições em andamento','board'],[received,'Chegadas em dezembro · exemplo','bag'],[pending,'Tratativas com o fornecedor','flag']].map(([n,label,i])=>`<div class="summary-item"><span class="metric-icon">${icon(i)}</span><div><strong class="metric-value">${n}</strong><span class="metric-label">${label}</span></div></div>`).join('');
   $('#new-prescription').disabled=role!=='pharmacist';
+  document.querySelectorAll('[data-view="history"],[data-view="report"]').forEach(el=>{el.hidden=role!=='pharmacist';});
+  $('#summary').hidden=role==='nursing';
+  document.querySelector('.board-toolbar').hidden=role==='nursing';
+  document.querySelector('.board-footer').hidden=role==='nursing';
+  if(role!=='pharmacist'&&['history','report'].includes(view)) view='board';
+  if(role==='nursing'&&!['board','occurrences'].includes(view))view='board';
+  navigateViewOnly();
   renderBoard();renderOccurrences();renderHistory();renderReport();decorate();
 }
+function navigateViewOnly(){document.querySelectorAll('.view').forEach(el=>{el.hidden=el.id!==`view-${view}`;});document.querySelectorAll('[data-view]').forEach(el=>{const active=el.dataset.view===view;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});const [eyebrow,title,description,crumb]=headings[view];$('#page-eyebrow').textContent=eyebrow;$('#page-title').textContent=title;$('#page-description').textContent=description;$('#breadcrumb-current').textContent=crumb;$('#new-prescription').hidden=view!=='board';}
 const input=(name,label,placeholder='',value='',type='text')=>`<label class="field">${label}<input class="input" name="${name}" type="${type}" required placeholder="${esc(placeholder)}" value="${esc(value)}"></label>`;
 const check=(name,label)=>`<label class="check-field"><input type="checkbox" name="${name}" required><span>${label}</span></label>`;
 function openDetail(id, mode='detail', occurrenceId='') {
@@ -165,6 +175,7 @@ function newPrescription() {
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button)return;
+  if(role==='nursing'&&(button.dataset.detail||button.dataset.action||button.id==='new-prescription'))return;
   if(button.dataset.view)navigate(button.dataset.view);
   if(button.dataset.go)navigate(button.dataset.go);
   if(button.dataset.detail)openDetail(button.dataset.detail);
