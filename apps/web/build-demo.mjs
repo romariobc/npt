@@ -9,7 +9,8 @@ function replaceRequired(pattern, replacement) {
   html = html.replace(pattern, replacement);
 }
 
-// Reuse the existing standalone interface; never publish the repository root.
+// Keep the previous standalone interface available at /legacy/ while the
+// Kanban design becomes the application entry point.
 replaceRequired(/<title>.*?<\/title>/, '<title>NPT — Demonstração individual</title>');
 replaceRequired(/<!-- Institutional Header[^]*?<\/header>/,
   `<header class="institutional-header"><div class="container">
@@ -55,9 +56,12 @@ for (const forbidden of ['usuarios.json', 'sharepoint-api.js', 'auth-simulator.j
   if (html.includes(forbidden)) throw new Error(`Referência indevida no demo: ${forbidden}`);
 }
 await mkdir(path.join(root, 'dist'), { recursive: true });
-await writeFile(path.join(root, 'dist/index.html'), html);
-await cp(path.join(root, 'apps/web/design'), path.join(root, 'dist/design'), {
+const publishedDesign = path.join(root, 'dist');
+await mkdir(publishedDesign, { recursive: true });
+await cp(path.join(root, 'apps/web/design'), publishedDesign, {
   recursive: true,
   filter: source => !source.endsWith('.test.mjs') && !source.endsWith('.md')
 });
-console.log('Demo gerado em dist/index.html. Somente este diretório deve ser publicado.');
+await mkdir(path.join(root, 'dist/legacy'), { recursive: true });
+await writeFile(path.join(root, 'dist/legacy/index.html'), html);
+console.log('Kanban publicado em dist/index.html; interface anterior em dist/legacy/index.html.');
