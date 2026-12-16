@@ -22,6 +22,8 @@ O quadro organiza cada prescrição e sua bolsa em três etapas visíveis:
 
 As ações ficam no próprio card. Ocorrências, histórico e conferência mensal estão disponíveis em áreas de apoio. Se a bolsa chegar com uma prescrição atualizada após mudança do paciente de unidade ou leito, a equipe pode atualizar esses dados no recebimento. O card e o lote permanecem vinculados, e a alteração é acrescentada ao histórico.
 
+O perfil simulado de Enfermagem também pode sinalizar devolução ou perda na área **Perdas e devoluções**, selecionando uma bolsa e descrevendo o motivo, por exemplo, paciente sem acesso ou bolsa suspensa. A ocorrência fica ligada ao lote, mantém a chegada contabilizada e não gera dedução para o fornecedor.
+
 ## Ocorrências e conferência mensal
 
 O sistema distingue problemas ligados à empresa de acontecimentos hospitalares. Uma bolsa inutilizada na enfermaria por perda de acesso continua contabilizada e não cria dedução para o fornecedor. Uma bolsa reprovada por defeito da empresa também é contabilizada na chegada; a dedução só entra depois da confirmação do fornecedor registrada pelo farmacêutico. Técnicos e auxiliares podem sinalizar e documentar problemas.

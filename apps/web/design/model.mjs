@@ -1,5 +1,5 @@
 // Local prototype only. Roles are simulated, not authenticated.
-export const ROLE_NAMES = { pharmacist: 'Farmacêutico', technician: 'Técnico', assistant: 'Auxiliar' };
+export const ROLE_NAMES = { pharmacist: 'Farmacêutico', technician: 'Técnico', assistant: 'Auxiliar', nursing: 'Enfermagem' };
 const EPOCH = '2026-12-15';
 export const periodOf = value => String(value || '').slice(0, 7);
 export function createExample() {
@@ -86,6 +86,14 @@ export function transition(state, id, action, data, role, at = new Date().toISOS
     Object.assign(o, { origin: data.origin, reason: data.reason.trim(), destination: data.destination });
     if (['returned', 'unusable'].includes(data.destination)) r.stage = 'closed';
     title = `Ocorrência registrada · ${data.reason.trim()}`;
+  } else if (action === 'nursing-occurrence') {
+    if (role !== 'nursing') throw new Error('Esta sinalização rápida é destinada ao perfil simulado de Enfermagem.');
+    if (!r.receivedAt || !['returned', 'unusable'].includes(data.destination)) throw new Error('Selecione uma bolsa recebida e informe devolução ou perda.');
+    requireText(data.reason, 'o motivo da devolução ou perda');
+    const reason = data.reason.trim();
+    r.occurrences.push({ id: `occ-${r.id}-${r.events.length}`, origin: 'hospital', reason, destination: data.destination, confirmedAt: null, reference: '' });
+    r.stage = 'closed';
+    title = `Enfermagem sinalizou ${data.destination === 'returned' ? 'devolução' : 'perda/inutilização'} · ${reason}`;
   } else if (action === 'confirm') {
     if (role !== 'pharmacist') throw new Error('Somente o farmacêutico pode registrar a confirmação do fornecedor.');
     const o = r.occurrences.find(o => o.id === data.occurrenceId);
