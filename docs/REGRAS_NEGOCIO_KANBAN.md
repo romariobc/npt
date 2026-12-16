@@ -76,7 +76,11 @@ que a empresa iniciou a produção.
 ### Chegada, vistoria e armazenamento
 
 A chegada física e a aprovação na vistoria são acontecimentos distintos. A
-reprovação não apaga a chegada nem a retira da contagem bruta.
+reprovação não apaga a chegada nem a retira da contagem bruta. Quando a bolsa
+chegar acompanhada de prescrição atualizada após mudança de unidade ou leito, a
+equipe atualiza esses campos no registro de chegada. O card e o lote permanecem
+os mesmos; o histórico registra os valores anteriores, os novos e o profissional
+simulado que registrou a mudança. Sem mudança, os valores permanecem iguais.
 
 A conferência considera identificação da bolsa e do paciente, correspondência
 com a prescrição, informações nutricionais e condições físicas, como vazamentos

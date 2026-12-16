@@ -61,10 +61,16 @@ export function transition(state, id, action, data, role, at = new Date().toISOS
     if (!['accepted', 'rejected'].includes(data.condition)) throw new Error('Informe o resultado da vistoria.');
     if (data.condition === 'accepted' && (!data.checked || !data.stored)) throw new Error('Confirme a conferência e o armazenamento.');
     if (data.condition === 'rejected') requireText(data.reason, 'o motivo da reprovação');
+    const previousUnit = r.unit, previousBed = r.bed;
+    const updatedUnit = String(data.unit || r.unit).trim(), updatedBed = String(data.bed || r.bed).trim();
+    if (!updatedUnit || !updatedBed) throw new Error('Informe a unidade e o leito da prescrição que acompanha a bolsa.');
+    const locationChanged = updatedUnit !== previousUnit || updatedBed !== previousBed;
+    r.unit = updatedUnit; r.bed = updatedBed;
     r.lot = data.lot.trim(); r.receivedAt = at; r.condition = data.condition;
     if (data.condition === 'accepted') r.stage = 'dispensing';
     else r.occurrences.push({ id: `occ-${r.id}-${r.events.length}`, origin: 'supplier', reason: data.reason.trim(), destination: 'pending', confirmedAt: null, reference: '' });
     title = data.condition === 'accepted' ? 'Chegada conforme e armazenamento registrados' : 'Chegada registrada · bolsa reprovada na vistoria';
+    if (locationChanged) r.events.push({ title: `Unidade/leito atualizados na chegada · ${previousUnit}, leito ${previousBed} → ${updatedUnit}, leito ${updatedBed}`, at, actor });
   } else if (action === 'dispense') {
     if (r.stage !== 'dispensing' || r.condition !== 'accepted' || r.dispensedAt) throw new Error('A bolsa não está disponível para dispensação.');
     requireText(data.delivery, 'quem entregou'); requireText(data.receiver, 'quem recebeu');
