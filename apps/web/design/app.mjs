@@ -1,4 +1,4 @@
-import { createExample, transition, monthly, deduction, pendingSupplier, ROLE_NAMES, periodOf } from './model.mjs';
+import { createExample, transition, monthly, deduction, pendingSupplier, ROLE_NAMES, periodOf, dayOf, cycleClosedToday } from './model.mjs';
 import { monthlyCsv } from './report.mjs';
 
 const KEY = 'npt_design_preview_v1';
@@ -71,6 +71,8 @@ function card(r) {
     <div class="card-top"><span class="card-id">${esc(r.id)}</span>${readOnly?'':`<button class="card-open" data-detail="${esc(r.id)}" aria-label="Ver detalhes de ${esc(r.id)}">${icon('open')}</button>`}</div>
     <h3 class="patient-name">${esc(r.patient)}</h3><p class="patient-unit">Leito ${esc(r.bed)} <span aria-hidden="true">·</span> ${esc(r.chart)}</p><span class="unit-pill">${esc(r.unit)}</span>
     <div class="bag-details"><span>${icon('volume')}${esc(r.volume)}</span><span>${icon('drop')}${esc(r.flow)}</span></div>
+    ${r.stage==='receiving'?'<div class="stage-readonly">Prescrição concluída · somente leitura</div>':''}
+    ${r.stage==='dispensing'?'<div class="stage-readonly">Prescrição e recebimento concluídos · somente leitura</div>':''}
     ${r.lot?`<div class="card-note lot">${icon('bag')}Lote ${esc(r.lot)}</div>`:`<div class="card-note">${icon('clock')}${r.stage==='review'?'Recebida por e-mail':'Aguardando entrega da empresa'}</div>`}
     ${blocked?`<div class="card-alert">${icon('alert')}<span>${esc(r.occurrences.find(o=>o.origin==='supplier')?.reason||'Vistoria reprovada')}.<br>Chegada contabilizada; dispensação bloqueada.</span></div>`:''}
     ${r.stage==='dispensing'?`<div class="card-note">${icon('snow')}Armazenada · retirada habitual às 21h</div>`:''}
@@ -79,12 +81,17 @@ function card(r) {
   </article>`;
 }
 function renderBoard() {
+  const cycleClosed = cycleClosedToday(state);
+  $('#cycle-status').hidden = !cycleClosed;
+  $('#cycle-status').textContent = cycleClosed
+    ? 'Todas as bolsas do ciclo foram encerradas. O quadro está somente para consulta. Novas prescrições serão liberadas amanhã.'
+    : '';
   const search = $('#search').value.toLocaleLowerCase('pt-BR').trim();
   const unit = $('#unit-filter').value;
   const records = state.records.filter(r => (!unit || r.unit === unit) && `${r.id} ${r.patient} ${r.lot}`.toLocaleLowerCase('pt-BR').includes(search));
   $('#board').innerHTML = ['review','receiving','dispensing'].map((stage,i)=>{
     const rows = records.filter(r=>r.stage===stage);
-    return `<section class="column" data-stage="${stage}" aria-label="${stageNames[stage]}"><div class="column-head"><span class="step-dot"></span><h2>${i+1}. ${['Prescrição','Recebimento de bolsa','Dispensação'][i]}</h2><span class="column-count">${rows.length}</span></div><p class="column-subtitle">${['Conferir e encaminhar a prescrição','Registrar chegada e conferir a bolsa','Reconferir e registrar a entrega'][i]}</p><div class="card-list">${rows.map(card).join('') || '<p class="column-empty">Nenhum card nesta etapa<br>para os filtros selecionados.</p>'}</div></section>`;
+    return `<section class="column${cycleClosed?' is-cycle-closed':''}" data-stage="${stage}" aria-disabled="${cycleClosed}" aria-label="${stageNames[stage]}${cycleClosed?' · somente para leitura':''}"><div class="column-head"><span class="step-dot"></span><h2>${i+1}. ${['Prescrição','Recebimento de bolsa','Dispensação'][i]}</h2><span class="column-count">${rows.length}</span>${cycleClosed?'<span class="column-state">LEITURA</span>':''}</div><p class="column-subtitle">${['Conferir e encaminhar a prescrição','Registrar chegada e conferir a bolsa','Reconferir e registrar a entrega'][i]}</p><div class="card-list">${rows.map(card).join('') || (cycleClosed?'<p class="column-empty">Ciclo concluído.<br>Disponível novamente amanhã.</p>':'<p class="column-empty">Nenhum card nesta etapa<br>para os filtros selecionados.</p>')}</div></section>`;
   }).join('');
 }
 function renderOccurrences() {
@@ -122,7 +129,7 @@ function render() {
   const pending=state.records.filter(pendingSupplier).length;
   $('#active-count').textContent=active;$('#supplier-count').textContent=pending;
   $('#summary').innerHTML=[[active,'Prescrições em andamento','board'],[received,'Chegadas em dezembro · exemplo','bag'],[pending,'Tratativas com o fornecedor','flag']].map(([n,label,i])=>`<div class="summary-item"><span class="metric-icon">${icon(i)}</span><div><strong class="metric-value">${n}</strong><span class="metric-label">${label}</span></div></div>`).join('');
-  $('#new-prescription').disabled=role!=='pharmacist';
+  $('#new-prescription').disabled=role!=='pharmacist'||cycleClosedToday(state);
   document.querySelectorAll('[data-view="history"],[data-view="report"]').forEach(el=>{el.hidden=role!=='pharmacist';});
   $('#summary').hidden=role==='nursing';
   document.querySelector('.board-toolbar').hidden=role==='nursing';
@@ -168,9 +175,10 @@ function openDetail(id, mode='detail', occurrenceId='') {
 }
 function newPrescription() {
   if(role!=='pharmacist'){message('O farmacêutico registra a prescrição recebida.',true);return;}
+  if(cycleClosedToday(state)){message('Ciclo diário concluído. Novas prescrições serão liberadas amanhã.',true);return;}
   $('#detail-content').innerHTML=`<p class="eyebrow">INÍCIO DO ACOMPANHAMENTO</p><h2 id="detail-title">Nova prescrição recebida</h2><p class="secondary-copy">Registre os dados do e-mail. A avaliação e o envio vêm na próxima etapa.</p><form id="new-form" style="margin-top:26px">${input('patient','Paciente fictício','Ex.: Paciente fictício A')}<div class="fields">${input('chart','Prontuário fictício','Ex.: DEMO-032')}${input('bed','Leito','Ex.: 12')}</div><label class="field">Unidade<select class="input" name="unit"><option>Clínica médica</option><option>Cirurgia</option><option>UTI</option></select></label><div class="fields">${input('volume','Volume prescrito','Ex.: 1200 mL')}${input('flow','Vazão prescrita','Ex.: 50 mL/h')}</div><p class="detail-hint">Utilize somente dados fictícios. O lote será associado quando conhecido.</p><div id="action-error" class="form-error" role="alert" hidden></div><div class="form-actions"><button class="button" type="button" id="cancel-action">Cancelar</button><button class="button primary" type="submit">Criar card para avaliação</button></div></form>`;
   $('#cancel-action').onclick=()=>$('#detail-dialog').close();
-  $('#new-form').onsubmit=event=>{event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget));const at=new Date().toISOString();const next=structuredClone(state);const id=`NPT-DEMO-${String(next.sequence++).padStart(3,'0')}`;next.records.unshift({...data,id,patient:data.patient.trim(),stage:'review',createdAt:at,lot:'',receivedAt:null,occurrences:[],events:[{title:'Prescrição recebida por e-mail',at,actor:'Farmacêutico fictício'}]});try{commit(next,'Prescrição registrada. O novo card aguarda avaliação.');}catch(error){$('#action-error').textContent=error.message;$('#action-error').hidden=false;}};
+  $('#new-form').onsubmit=event=>{event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget));const at=new Date().toISOString();if(cycleClosedToday(state,at)){message('Ciclo diário concluído. Novas prescrições serão liberadas amanhã.',true);$('#detail-dialog').close();render();return;}const next=structuredClone(state);next.cycleDate=dayOf(at);next.cycleClosedOn=null;next.cycleClosedAt=null;const id=`NPT-DEMO-${String(next.sequence++).padStart(3,'0')}`;next.records.unshift({...data,id,patient:data.patient.trim(),stage:'review',createdAt:at,lot:'',receivedAt:null,occurrences:[],events:[{title:'Prescrição recebida por e-mail',at,actor:'Farmacêutico fictício'}]});try{commit(next,'Prescrição registrada. O novo card aguarda avaliação.');}catch(error){$('#action-error').textContent=error.message;$('#action-error').hidden=false;}};
   $('#detail-dialog').showModal();decorate();
 }
 document.addEventListener('click',event=>{
@@ -188,3 +196,11 @@ $('#reset-demo').onclick=()=>$('#reset-dialog').showModal();$('#cancel-reset').o
 $('#confirm-reset').onclick=()=>{try{const next=createExample();localStorage.setItem(KEY,JSON.stringify(next));state=next;$('#reset-dialog').close();$('#search').value='';$('#unit-filter').value='';navigate('board');message('Exemplos restaurados.');}catch{message('Não foi possível restaurar os exemplos neste navegador.',true);}};
 document.querySelector('.brand').onclick=event=>{event.preventDefault();navigate('board');};
 render();
+let observedDay = dayOf();
+setInterval(() => {
+  const today = dayOf();
+  if (today !== observedDay) {
+    observedDay = today;
+    render();
+  }
+}, 60_000);

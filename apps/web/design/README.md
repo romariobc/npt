@@ -24,6 +24,10 @@ Os testes e este README não integram o diretório de publicação.
 - Abra um card para conferir e confirmar a etapa correspondente.
 - Cadastre uma prescrição fictícia para iniciar o fluxo.
 - No recebimento, uma reprovação registra a chegada e bloqueia a dispensação.
+- Ao avançar uma bolsa, a etapa anterior fica concluída e somente para leitura.
+- Quando todas as bolsas do ciclo terminam, o Kanban fica vazio e libera novas
+  prescrições no próximo dia. Os registros anteriores permanecem no histórico e
+  na apuração mensal.
 - Detalhe a ocorrência e seu destino em Ocorrências.
 - Use o seletor de perfis para comparar farmacêutico, técnico e auxiliar.
 - Apenas o perfil simulado de farmacêutico registra a confirmação do fornecedor.
@@ -33,9 +37,10 @@ Os testes e este README não integram o diretório de publicação.
 
 ## Direção visual
 
-Paleta verde escura e neutros claros, tipografia DM Sans com fallback de sistema,
-Kanban de três colunas ocupando a área principal, ações de avanço nos cards e
-acessos de apoio compactos no topo. Não há barra lateral de comandos. As
+Tipografia DM Sans com fallback de sistema, Kanban de três colunas ocupando a
+área principal e uma cor própria para cada etapa: azul para prescrição, âmbar
+para recebimento e verde para dispensação. As etapas anteriores são marcadas
+como concluídas e somente para leitura. Não há barra lateral de comandos. As
 conferências abrem em uma janela central sobre o quadro. Cor é acompanhada de
 texto em estados de pendência. Em telas pequenas, os acessos se reorganizam e
 as três colunas permanecem lado a lado, com rolagem horizontal dentro do quadro.

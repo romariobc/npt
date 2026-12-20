@@ -6,7 +6,7 @@
   <meta name="description" content="Prévia de design do NPT: acompanhamento operacional de bolsas de nutrição parenteral, com dados inteiramente fictícios.">
   <meta name="robots" content="noindex,nofollow">
   <title>NPT — Fluxo de bolsas · Prévia</title>
-  <link rel="stylesheet" href="./styles.css?v=kanban-home-2">
+  <link rel="stylesheet" href="./styles.css?v=kanban-stage-colors-1">
 </head>
 <body>
   <a class="skip" href="#content">Ir para o conteúdo</a>
@@ -18,6 +18,7 @@
         <nav class="board-navigation" aria-label="Quadro e áreas de apoio"><button class="nav-item active" data-view="board" aria-current="page"><span class="icon" data-icon="board"></span>Kanban<span class="nav-count" id="active-count">6</span></button><div class="support-navigation"><button class="nav-item" data-view="occurrences"><span class="icon" data-icon="flag"></span>Perdas e devoluções<span class="nav-count" id="supplier-count">1</span></button><button class="nav-item" data-view="history"><span class="icon" data-icon="clock"></span>Histórico</button><button class="nav-item" data-view="report"><span class="icon" data-icon="report"></span>Conferência mensal</button></div></nav>
         <section id="summary" class="summary-strip" aria-label="Resumo dos exemplos"></section>
         <section class="view" id="view-board" aria-label="Quadro Kanban">
+          <div class="cycle-status" id="cycle-status" role="status" hidden></div>
           <div class="board-toolbar"><div class="view-label"><span class="icon" data-icon="board"></span>Quadro de acompanhamento</div><div class="filters"><label class="search-box"><span class="icon" data-icon="search"></span><span class="sr-only">Buscar por paciente, ID ou lote</span><input id="search" type="search" placeholder="Buscar paciente, ID ou lote"></label><label><span class="sr-only">Filtrar unidade</span><select class="select-control" id="unit-filter"><option value="">Todas as unidades</option><option>Clínica médica</option><option>Cirurgia</option><option>UTI</option></select></label></div></div>
           <p class="horizontal-hint">Prescrição → Recebimento de bolsa → Dispensação · deslize para acompanhar as etapas.</p>
           <div class="board-scroll" role="region" aria-label="Kanban horizontal: Prescrição, Recebimento de bolsa e Dispensação" tabindex="0"><div class="board" id="board"></div></div>
@@ -33,6 +34,6 @@
   <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Fechar conferência"><span class="icon" data-icon="close"></span></button></form><div id="detail-content"></div></dialog>
   <dialog id="reset-dialog" class="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Restaurar os exemplos?</h2><p>As alterações feitas nesta prévia serão substituídas pelos dados fictícios iniciais. Os dados da demonstração anterior não serão alterados.</p><div class="form-actions"><button class="button" id="cancel-reset">Cancelar</button><button class="button primary" id="confirm-reset">Restaurar exemplos</button></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.mjs?v=role-scope-5"></script>
+  <script type="module" src="./app.mjs?v=kanban-cycle-1"></script>
 </body>
 </html>
