@@ -55,6 +55,40 @@ function date(value, withTime = true) {
   if (!value) return '—';
   return new Intl.DateTimeFormat('pt-BR', { day:'2-digit', month:'short', ...(withTime ? { hour:'2-digit', minute:'2-digit' } : {}), timeZone:'America/Fortaleza' }).format(new Date(value));
 }
+function patientInitials(name) {
+  const words = String(name || '').replace(/·\s*fictício\b/ig, '').match(/[\p{L}\p{M}]+/gu) || [];
+  return words.map(part => `${Array.from(part)[0].toLocaleUpperCase('pt-BR')}.`).join(' ') || 'Não informado';
+}
+function traceEventTitle(title) {
+  const value = String(title || 'Movimentação registrada');
+  if (/ocorrência registrada/i.test(value)) return 'Ocorrência registrada';
+  if (/enfermagem sinalizou devolução/i.test(value)) return 'Enfermagem sinalizou devolução';
+  if (/enfermagem sinalizou perda/i.test(value)) return 'Enfermagem sinalizou perda ou inutilização';
+  if (/unidade\/leito atualizados/i.test(value)) return 'Unidade ou leito atualizados na chegada';
+  if (/confirmação do fornecedor/i.test(value)) return 'Confirmação do fornecedor registrada';
+  return value;
+}
+function traceActor(actor) {
+  const value = String(actor || '').trim();
+  if (!value) return 'Não informado';
+  const parts = value.split(' · ');
+  return parts.length > 1 ? parts.slice(1).join(' · ') : value;
+}
+function exportTraceabilityPdf(records, selectedPeriod) {
+  const rows = monthly(records, selectedPeriod).rows;
+  const popup = window.open('', '_blank');
+  if (!popup) { message('Permita a abertura de pop-ups para gerar o PDF.', true); return; }
+  const generated = new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Fortaleza' }).format(new Date());
+  const content = rows.map(record => {
+    const events = [...record.events].sort((a,b) => new Date(a.at) - new Date(b.at));
+    return `<article class="bag"><h2>Bolsa ${esc(record.lot || 'Sem código')}</h2><dl class="facts"><div><dt>Paciente · iniciais</dt><dd>${esc(patientInitials(record.patient))}</dd></div><div><dt>Número do prontuário</dt><dd>${esc(record.chart || 'Não informado')}</dd></div><div><dt>Código da bolsa / lote</dt><dd>${esc(record.lot || 'Não informado')}</dd></div><div><dt>Quem entregou</dt><dd>${esc(record.delivery || 'Não registrado')}</dd></div><div><dt>Quem recebeu</dt><dd>${esc(record.receiver || 'Não registrado')}</dd></div><div><dt>Situação atual</dt><dd>${esc(stageNames[record.stage] || record.stage)}</dd></div></dl><h3>Percurso · horários de Fortaleza</h3><ol>${events.map(item => `<li><time>${esc(date(item.at))}</time><strong>${esc(traceEventTitle(item.title))}</strong><span>${esc(traceActor(item.actor))}</span></li>`).join('') || '<li>Sem eventos registrados.</li>'}</ol></article>`;
+  }).join('') || '<p class="empty">Nenhuma bolsa com chegada registrada nesta competência.</p>';
+  popup.document.open();
+  popup.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rastreabilidade NPT · ${esc(selectedPeriod)}</title><style>
+    *{box-sizing:border-box}body{font:14px/1.45 Arial,sans-serif;color:#172b3a;margin:32px auto;max-width:920px;padding:0 24px}header{border-bottom:3px solid #176b68;padding-bottom:14px;margin-bottom:22px}h1{font-size:24px;margin:0 0 6px}header p{margin:4px 0;color:#536575}.notice{background:#f1f6f5;border-left:4px solid #176b68;padding:12px;margin:18px 0}.bag{border:1px solid #cbd5dc;border-radius:8px;padding:18px;margin:18px 0;break-inside:avoid}h2{font-size:18px;margin:0 0 12px;color:#145c59}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}.facts div{border-bottom:1px solid #e3e9ed;padding:4px 0 8px}.facts dt{font-size:11px;text-transform:uppercase;color:#637583}.facts dd{margin:3px 0;font-weight:600;overflow-wrap:anywhere}h3{font-size:14px;margin:16px 0 8px}ol{margin:0;padding:0;list-style:none}li{display:grid;grid-template-columns:125px 1fr 170px;gap:10px;padding:8px 0;border-top:1px solid #e6ecef;align-items:start}li time{font-variant-numeric:tabular-nums}li span{color:#536575;text-align:right}.empty{padding:24px;background:#f5f7f8}@media print{body{max-width:none;margin:0;padding:0 8mm}.bag{break-inside:avoid}header{margin-top:0}.notice{print-color-adjust:exact;-webkit-print-color-adjust:exact}}@media(max-width:650px){.facts{grid-template-columns:1fr 1fr}li{grid-template-columns:1fr;gap:2px}li span{text-align:left}}
+    </style></head><body><header><h1>Rastreabilidade operacional de bolsas NPT</h1><p>Competência por mês de chegada: ${esc(selectedPeriod)} · ${rows.length} bolsa(s)</p><p>Gerado em ${esc(generated)} · fuso horário America/Fortaleza</p></header><p class="notice">Nome do paciente exibido por iniciais. Prontuário e código da bolsa podem permitir identificação. Este documento contém dados pessoais e deve ter acesso restrito.</p>${content}<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script></body></html>`);
+  popup.document.close();
+}
 function message(text, error = false) {
   clearTimeout(toastTimer); const t = $('#toast'); t.textContent = text; t.hidden = false; t.classList.toggle('error', error);
   toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
@@ -128,12 +162,13 @@ function renderHistory() {
 }
 function renderReport() {
   const report=monthly(state.records,period);
-  $('#view-report').innerHTML = `<div class="section-card"><div class="section-heading"><div><h2>Competência por chegada</h2><p class="secondary-copy">Inclui todas as bolsas que chegaram, mesmo reprovadas na vistoria.</p></div><label class="field">Mês de referência<input type="month" class="input" id="report-period" value="${esc(period)}" required></label></div><div class="report-totals"><div><strong>${report.arrivals}</strong><span>Chegadas registradas</span></div><div><strong>${report.deductions}</strong><span>Deduções confirmadas</span></div><div><strong>${report.accounted}</strong><span>Após deduções confirmadas</span></div><div><strong>${report.pending}</strong><span>Tratativas com a empresa</span></div></div><div class="table-wrap"><table><caption class="sr-only">Bolsas do mês e situação da dedução</caption><thead><tr><th>Prescrição / paciente fictício</th><th>Lote</th><th>Chegada</th><th>Situação</th><th>Dedução</th></tr></thead><tbody>${report.rows.map(r=>`<tr><td><strong>${esc(r.id)}</strong><small>${esc(r.patient)}</small></td><td>${esc(r.lot)}</td><td>${date(r.receivedAt,false)}</td><td>${esc(stageNames[r.stage])}</td><td>${deduction(r)?'<span class="status-tag">CONFIRMADA</span>':pendingSupplier(r)?'<span class="status-tag amber">PENDENTE</span>':'—'}</td></tr>`).join('') || '<tr><td colspan="5">Nenhuma chegada neste mês.</td></tr>'}</tbody></table></div><div class="form-actions"><button class="button" id="export-report">${icon('report')}Exportar quantidades e lotes</button><span class="secondary-copy">Prévia para conferência · sem valores monetários</span></div></div><div class="info-band">A dedução pertence ao mês de chegada, mesmo quando a confirmação vem depois. Explore novembro de 2026 para ver um exemplo com confirmação em dezembro. Pendências ainda podem alterar a apuração.</div>`;
+  $('#view-report').innerHTML = `<div class="section-card"><div class="section-heading"><div><h2>Competência por chegada</h2><p class="secondary-copy">Inclui todas as bolsas que chegaram, mesmo reprovadas na vistoria.</p></div><label class="field">Mês de referência<input type="month" class="input" id="report-period" value="${esc(period)}" required></label></div><div class="report-totals"><div><strong>${report.arrivals}</strong><span>Chegadas registradas</span></div><div><strong>${report.deductions}</strong><span>Deduções confirmadas</span></div><div><strong>${report.accounted}</strong><span>Após deduções confirmadas</span></div><div><strong>${report.pending}</strong><span>Tratativas com a empresa</span></div></div><div class="table-wrap"><table><caption class="sr-only">Bolsas do mês e situação da dedução</caption><thead><tr><th>Prescrição / paciente fictício</th><th>Lote</th><th>Chegada</th><th>Situação</th><th>Dedução</th></tr></thead><tbody>${report.rows.map(r=>`<tr><td><strong>${esc(r.id)}</strong><small>${esc(r.patient)}</small></td><td>${esc(r.lot)}</td><td>${date(r.receivedAt,false)}</td><td>${esc(stageNames[r.stage])}</td><td>${deduction(r)?'<span class="status-tag">CONFIRMADA</span>':pendingSupplier(r)?'<span class="status-tag amber">PENDENTE</span>':'—'}</td></tr>`).join('') || '<tr><td colspan="5">Nenhuma chegada neste mês.</td></tr>'}</tbody></table></div><div class="form-actions"><button class="button" id="export-report">${icon('report')}Exportar quantidades e lotes</button><button class="button primary" id="export-traceability">${icon('report')}Gerar PDF de rastreabilidade</button><span class="secondary-copy">CSV administrativo sem dados do paciente · PDF operacional com acesso restrito</span></div></div><div class="info-band">A dedução pertence ao mês de chegada, mesmo quando a confirmação vem depois. Explore novembro de 2026 para ver um exemplo com confirmação em dezembro. Pendências ainda podem alterar a apuração.</div>`;
   $('#report-period').addEventListener('change',event=>{if(/^\d{4}-\d{2}$/.test(event.target.value)){period=event.target.value;renderReport();}});
   $('#export-report').addEventListener('click',()=>{
     const csv=monthlyCsv(state.records,period,stageNames);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download=`npt-previa-${period}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Relatório fictício exportado. O histórico foi preservado.');
   });
+  $('#export-traceability').addEventListener('click',()=>exportTraceabilityPdf(state.records,period));
 }
 function render() {
   const active=state.records.filter(r=>['review','receiving','dispensing'].includes(r.stage)).length;
