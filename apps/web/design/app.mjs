@@ -56,7 +56,8 @@ function date(value, withTime = true) {
   return new Intl.DateTimeFormat('pt-BR', { day:'2-digit', month:'short', ...(withTime ? { hour:'2-digit', minute:'2-digit' } : {}), timeZone:'America/Fortaleza' }).format(new Date(value));
 }
 function patientInitials(name) {
-  return String(name || '').trim().split(/\s+/).filter(Boolean).map(part => `${Array.from(part)[0].toLocaleUpperCase('pt-BR')}.`).join(' ') || 'Não informado';
+  const words = String(name || '').replace(/·\s*fictício\b/ig, '').match(/[\p{L}\p{M}]+/gu) || [];
+  return words.map(part => `${Array.from(part)[0].toLocaleUpperCase('pt-BR')}.`).join(' ') || 'Não informado';
 }
 function traceEventTitle(title) {
   const value = String(title || 'Movimentação registrada');
