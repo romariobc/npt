@@ -1,6 +1,6 @@
 # NPT · Acompanhamento de bolsas terceirizadas
 
-**Demonstração:** [abrir o Kanban](https://npt-demo.vercel.app/) · **PR em andamento:** [#2](https://github.com/romariobc/npt/pull/2)
+**Demonstração:** [abrir o Kanban](https://npt-demo.vercel.app/) · **PR em andamento:** [#4](https://github.com/romariobc/npt/pull/4)
 
 Farmácias que contratam a produção de nutrição parenteral total (NPT) precisam coordenar prescrições, bolsas fabricadas por uma empresa externa, recebimentos, armazenamento e dispensações. Este projeto explora uma forma mais clara de acompanhar esse percurso e de preparar a conferência mensal dos lotes e das quantidades.
 
@@ -28,7 +28,11 @@ O perfil simulado de Enfermagem vê o Kanban em modo somente leitura e pode sina
 
 O sistema distingue problemas ligados à empresa de acontecimentos hospitalares. Uma bolsa inutilizada na enfermaria por perda de acesso continua contabilizada e não cria dedução para o fornecedor. Uma bolsa reprovada por defeito da empresa também é contabilizada na chegada; a dedução só entra depois da confirmação do fornecedor registrada pelo farmacêutico. Técnicos e auxiliares podem sinalizar e documentar problemas.
 
-A conferência mensal é organizada pelo mês em que a bolsa chegou. Portanto, quando o fornecedor confirma em dezembro uma dedução relativa a uma bolsa recebida em novembro, a dedução permanece na competência de novembro. O CSV inclui totais de bolsas, deduções confirmadas, quantidade após deduções e bolsas com dedução pendente, além de uma linha por lote. Ele não exporta nomes, prontuários, leitos ou dados clínicos.
+A conferência mensal é organizada pelo mês em que a bolsa chegou. Portanto, quando o fornecedor confirma em dezembro uma dedução relativa a uma bolsa recebida em novembro, a dedução permanece na competência de novembro. O CSV administrativo inclui totais de bolsas, deduções confirmadas, quantidade após deduções e bolsas com dedução pendente, além de uma linha por lote. Ele não exporta nomes, prontuários, leitos ou dados clínicos.
+
+O perfil farmacêutico também pode gerar um PDF operacional de rastreabilidade para a competência selecionada. Esse documento contém as iniciais do paciente, número do prontuário, código/lote da bolsa, nomes informados de quem entregou e recebeu e as movimentações registradas com data e hora. O PDF é aberto na função de impressão do navegador, onde pode ser salvo como PDF. Os textos livres de ocorrências são omitidos; o evento e sua autoria simulada permanecem na cronologia. A geração acontece no navegador, usando os registros locais.
+
+Iniciais combinadas com prontuário e código da bolsa não tornam o documento anônimo. Trate o PDF como dado pessoal, limite o acesso e use somente dados fictícios nesta demonstração. A interface não oferece armazenamento institucional, controle de acesso real nem transmissão segura para esse arquivo.
 
 ## Experimentar a demonstração
 
