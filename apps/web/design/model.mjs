@@ -1,7 +1,17 @@
 // Local prototype only. Roles are simulated, not authenticated.
 export const ROLE_NAMES = { pharmacist: 'Farmacêutico', technician: 'Técnico', assistant: 'Auxiliar', nursing: 'Enfermagem' };
 const EPOCH = '2026-12-15';
+const ACTIVE_STAGES = ['review', 'receiving', 'dispensing'];
 export const periodOf = value => String(value || '').slice(0, 7);
+export function dayOf(value = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date(value)).map(part => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+export function cycleClosedToday(state, at = new Date()) {
+  return state.cycleClosedOn === dayOf(at);
+}
 export function createExample() {
   const sample = (n, patient, unit, stage, extra = {}) => ({
     id: `NPT-DEMO-${String(n).padStart(3, '0')}`, patient: `${patient} · fictício`, chart: `DEMO-${n}`,
@@ -42,12 +52,13 @@ export function monthly(records, period) {
     pending: rows.filter(pendingSupplier).length, accounted: rows.length - rows.filter(deduction).length };
 }
 function requireText(value, label) { if (!String(value || '').trim()) throw new Error(`Preencha ${label}.`); }
-export function transition(state, id, action, data, role, at = new Date().toISOString()) {
+export function transition(state, id, action, data, role, at = new Date().toISOString(), userEmail = '') {
   if (!ROLE_NAMES[role]) throw new Error('Selecione um perfil de demonstração.');
   const next = structuredClone(state);
   const r = next.records.find(r => r.id === id);
   if (!r) throw new Error('Registro não encontrado.');
-  const actor = `${ROLE_NAMES[role]} fictício`;
+  const wasActive = ACTIVE_STAGES.includes(r.stage);
+  const actor = userEmail ? `${String(userEmail).trim().toLowerCase()} · ${ROLE_NAMES[role]}` : `${ROLE_NAMES[role]} fictício`;
   let title;
   if (role === 'nursing' && action !== 'nursing-occurrence') throw new Error('Enfermagem pode apenas sinalizar devolução ou perda.');
   if (role !== 'nursing' && action === 'nursing-occurrence') throw new Error('A sinalização rápida é exclusiva do perfil simulado de Enfermagem.');
@@ -105,5 +116,10 @@ export function transition(state, id, action, data, role, at = new Date().toISOS
     title = `Confirmação do fornecedor registrada · competência ${periodOf(r.receivedAt)}`;
   } else throw new Error('Ação desconhecida.');
   r.events.push({ title, at, actor });
+  if (wasActive && ['done', 'closed'].includes(r.stage) && !next.records.some(record => ACTIVE_STAGES.includes(record.stage))) {
+    next.cycleDate = dayOf(at);
+    next.cycleClosedOn = dayOf(at);
+    next.cycleClosedAt = at;
+  }
   return next;
 }
