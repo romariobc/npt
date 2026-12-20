@@ -21,6 +21,8 @@ Os testes e este README não integram o diretório de publicação.
 
 ## Explorar
 
+- Entre com um e-mail fictício e escolha o papel para abrir somente as funções
+  disponíveis para esse perfil nesta demonstração. Saia antes de trocar de papel.
 - Abra um card para conferir e confirmar a etapa correspondente.
 - Cadastre uma prescrição fictícia para iniciar o fluxo.
 - No recebimento, uma reprovação registra a chegada e bloqueia a dispensação.
@@ -29,7 +31,8 @@ Os testes e este README não integram o diretório de publicação.
   prescrições no próximo dia. Os registros anteriores permanecem no histórico e
   na apuração mensal.
 - Detalhe a ocorrência e seu destino em Ocorrências.
-- Use o seletor de perfis para comparar farmacêutico, técnico e auxiliar.
+- Saia e entre com outro papel para comparar os escopos de Enfermagem,
+  Farmacêutico, Técnico e Auxiliar.
 - Apenas o perfil simulado de farmacêutico registra a confirmação do fornecedor.
 - Consulte dezembro e novembro de 2026 na conferência mensal. O exemplo de
   novembro possui confirmação em dezembro, conservando a competência da chegada.
@@ -50,17 +53,20 @@ contenção de foco e rótulos para campos e ações.
 
 ## Limites
 
-Este é um protótipo local, não uma aplicação operacional de saúde. O seletor de
-papéis é uma simulação, sem login, controle de acesso de servidor ou integração
-com Entra ID, SharePoint, AGHU, e-mail ou fornecedor. A autoria é fictícia.
+Este é um protótipo local, não uma aplicação operacional de saúde. O formulário
+de entrada grava o e-mail digitado e o papel escolhido no navegador. Não há
+senha, verificação do e-mail, controle de acesso de servidor ou integração com
+Entra ID, SharePoint, AGHU, e-mail ou fornecedor. A autoria registra o e-mail
+informado e não prova a identidade de quem realizou a ação.
 O formulário simplifica a vistoria: não estabelece critérios clínicos, validação
 de formulações ou parâmetros de temperatura. A referência da confirmação do
 fornecedor é ilustrativa; não valida documentos externos.
 
 Os exemplos e interações ficam em `localStorage` na chave
 `npt_design_preview_v1`, separada da demonstração anterior. Restaurar exemplos
-substitui apenas essa chave. A persistência do navegador não assegura backup,
-retenção institucional ou disponibilidade entre dispositivos.
+substitui apenas essa chave. A sessão fica em `npt_demo_session_v1` e é removida
+ao sair. A persistência do navegador não assegura backup, retenção institucional
+ou disponibilidade entre dispositivos.
 
 ## Validar regras simuladas
 

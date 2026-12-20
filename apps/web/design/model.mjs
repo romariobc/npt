@@ -52,13 +52,13 @@ export function monthly(records, period) {
     pending: rows.filter(pendingSupplier).length, accounted: rows.length - rows.filter(deduction).length };
 }
 function requireText(value, label) { if (!String(value || '').trim()) throw new Error(`Preencha ${label}.`); }
-export function transition(state, id, action, data, role, at = new Date().toISOString()) {
+export function transition(state, id, action, data, role, at = new Date().toISOString(), userEmail = '') {
   if (!ROLE_NAMES[role]) throw new Error('Selecione um perfil de demonstração.');
   const next = structuredClone(state);
   const r = next.records.find(r => r.id === id);
   if (!r) throw new Error('Registro não encontrado.');
   const wasActive = ACTIVE_STAGES.includes(r.stage);
-  const actor = `${ROLE_NAMES[role]} fictício`;
+  const actor = userEmail ? `${String(userEmail).trim().toLowerCase()} · ${ROLE_NAMES[role]}` : `${ROLE_NAMES[role]} fictício`;
   let title;
   if (role === 'nursing' && action !== 'nursing-occurrence') throw new Error('Enfermagem pode apenas sinalizar devolução ou perda.');
   if (role !== 'nursing' && action === 'nursing-occurrence') throw new Error('A sinalização rápida é exclusiva do perfil simulado de Enfermagem.');
